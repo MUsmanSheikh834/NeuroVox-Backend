@@ -1,0 +1,87 @@
+[
+  {
+    "case_id": "BraTS21_00421",
+    "cohort": "BraTS",
+    "provenance": "Real Cohort",
+    "modalities": [
+      "T1",
+      "T1ce",
+      "T2",
+      "FLAIR"
+    ],
+    "shape": [
+      48,
+      48,
+      32
+    ],
+    "split": "test"
+  },
+  {
+    "case_id": "TCGA-02-0047",
+    "cohort": "TCGA-GBM",
+    "provenance": "Real Cohort",
+    "modalities": [
+      "T1",
+      "T1ce",
+      "T2",
+      "FLAIR"
+    ],
+    "shape": [
+      48,
+      48,
+      32
+    ],
+    "split": "test"
+  },
+  {
+    "case_id": "UCSF-PDGM-0142",
+    "cohort": "UCSF-PDGM",
+    "provenance": "Synthetic-Bridged",
+    "modalities": [
+      "T1",
+      "T1ce",
+      "T2",
+      "FLAIR"
+    ],
+    "shape": [
+      48,
+      48,
+      32
+    ],
+    "split": "val"
+  },
+  {
+    "case_id": "BraTS21_00894",
+    "cohort": "BraTS",
+    "provenance": "Real Cohort",
+    "modalities": [
+      "T1",
+      "T1ce",
+      "T2",
+      "FLAIR"
+    ],
+    "shape": [
+      48,
+      48,
+      32
+    ],
+    "split": "train"
+  },
+  {
+    "case_id": "CustomSubject_01",
+    "cohort": "BraTS",
+    "provenance": "Real Cohort",
+    "modalities": [
+      "T1",
+      "T1ce",
+      "T2",
+      "FLAIR"
+    ],
+    "shape": [
+      48,
+      48,
+      32
+    ],
+    "split": "test"
+  }
+]

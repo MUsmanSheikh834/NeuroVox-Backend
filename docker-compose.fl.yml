@@ -1,0 +1,47 @@
+# Simulated Multi-Hospital Federated Learning Topology (Flower + Docker)
+#Raw patient NIfTI volumes remain mounted read-only inside each hospital container (`NFR-01`).
+services:
+  fl-server:
+    image: python:3.11-slim
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace
+    command: python -m app.ml.federated_engine
+    ports:
+      - "8080:8080"
+
+  client-hospital-a:
+    image: python:3.11-slim
+    working_dir: /workspace
+    environment:
+      - CLIENT_ID=client-hospital-a
+      - COHORT=BraTS-Core
+    depends_on:
+      - fl-server
+
+  client-hospital-b:
+    image: python:3.11-slim
+    working_dir: /workspace
+    environment:
+      - CLIENT_ID=client-hospital-b
+      - COHORT=TCGA-GBM
+    depends_on:
+      - fl-server
+
+  client-hospital-c:
+    image: python:3.11-slim
+    working_dir: /workspace
+    environment:
+      - CLIENT_ID=client-hospital-c
+      - COHORT=UCSF-PDGM
+    depends_on:
+      - fl-server
+
+  client-hospital-d:
+    image: python:3.11-slim
+    working_dir: /workspace
+    environment:
+      - CLIENT_ID=client-hospital-d
+      - COHORT=LGG-Site
+    depends_on:
+      - fl-server

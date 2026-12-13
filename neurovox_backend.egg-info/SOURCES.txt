@@ -1,0 +1,6 @@
+pyproject.toml
+neurovox_backend.egg-info/PKG-INFO
+neurovox_backend.egg-info/SOURCES.txt
+neurovox_backend.egg-info/dependency_links.txt
+neurovox_backend.egg-info/requires.txt
+neurovox_backend.egg-info/top_level.txt

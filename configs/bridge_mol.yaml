@@ -1,0 +1,9 @@
+experiment:
+  run_id: run_mol_who21
+  module: Molecular
+  seed: 42
+  classification_standard: WHO_2021_CNS
+  markers: [IDH1_2, MGMT_Promoter, Codeletion_1p19q]
+  bridge_regimes: [no_bridge, conventional_augmentation, synthetic_domain_adaptation]
+  holdout_policy: untouched_real_biopsy_only
+  holdout_n: 186

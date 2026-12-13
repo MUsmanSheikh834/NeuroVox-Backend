@@ -1,0 +1,13 @@
+experiment:
+  run_id: run_seg_042
+  module: Segmentation
+  seed: 42
+  architecture: MONAI_3D_UNet
+  in_channels: 4
+  out_channels: 3
+  patch_size: [128, 128, 128]
+  mixed_precision: fp16
+  loss: DiceCELoss
+  optimizer: AdamW
+  lr: 0.0002
+  split_level: patient_disjoint

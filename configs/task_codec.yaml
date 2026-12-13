@@ -1,0 +1,10 @@
+experiment:
+  run_id: run_codec_18x
+  module: Compression
+  seed: 108
+  architecture: TaskAwareVolumetricCodec3D
+  objective: "lambda * R + D(x, x_hat) + alpha * L_task"
+  lambda_rate: 0.045
+  alpha_task: 0.35
+  gan_refinement: optional
+  entropy_coding: quantized_zlib

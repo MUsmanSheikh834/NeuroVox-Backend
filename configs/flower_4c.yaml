@@ -1,0 +1,11 @@
+experiment:
+  run_id: run_fl_020
+  module: FL (FedAvg)
+  seed: 42
+  framework: Flower
+  strategy: FedAvg
+  num_clients: 4
+  rounds: 20
+  local_epochs: 3
+  partition: non_iid_institutional
+  privacy_model: raw_data_local_standard_fedavg_no_dp
