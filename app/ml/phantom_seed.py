@@ -71,15 +71,21 @@ def build_anatomical_phantom(
     y = np.linspace(-1.0, 1.0, ny, dtype=np.float32)[None, :, None]
     z = np.linspace(-1.0, 1.0, nz, dtype=np.float32)[None, None, :]
 
-    # Left & right cerebral hemispheres + interhemispheric fissure + ventricles
-    left_hemi = ((x + 0.23) / 0.56) ** 2 + (y / 0.78) ** 2 + (z / 0.72) ** 2
-    right_hemi = ((x - 0.23) / 0.56) ** 2 + (y / 0.78) ** 2 + (z / 0.72) ** 2
-    brain_shell = np.minimum(left_hemi, right_hemi) <= 1.0
-    fissure = (np.abs(x) < 0.035) & (np.abs(y) < 0.72) & (z > -0.3)
-    brain_mask = brain_shell & (~fissure)
+    # Left & right cerebral hemispheres + cerebellum + brainstem + interhemispheric fissure + ventricles
+    left_hemi = ((x + 0.24) / 0.52) ** 2 + ((y - 0.04) / 0.78) ** 2 + ((z - 0.10) / 0.62) ** 2
+    right_hemi = ((x - 0.24) / 0.52) ** 2 + ((y - 0.04) / 0.78) ** 2 + ((z - 0.10) / 0.62) ** 2
+    cerebrum = np.minimum(left_hemi, right_hemi) <= 1.0
 
-    vent_l = ((x + 0.13) / 0.11) ** 2 + ((y + 0.04) / 0.28) ** 2 + ((z - 0.02) / 0.16) ** 2 <= 1.0
-    vent_r = ((x - 0.13) / 0.11) ** 2 + ((y + 0.04) / 0.28) ** 2 + ((z - 0.02) / 0.16) ** 2 <= 1.0
+    # Cerebellum (posterior-inferior) and brainstem silhouette for anatomical realism
+    cereb_l = ((x + 0.20) / 0.30) ** 2 + ((y + 0.44) / 0.28) ** 2 + ((z + 0.42) / 0.24) ** 2 <= 1.0
+    cereb_r = ((x - 0.20) / 0.30) ** 2 + ((y + 0.44) / 0.28) ** 2 + ((z + 0.42) / 0.24) ** 2 <= 1.0
+    brainstem = (x / 0.13) ** 2 + ((y + 0.16) / 0.14) ** 2 + ((z + 0.56) / 0.30) ** 2 <= 1.0
+
+    fissure = (np.abs(x) < 0.032) & (y > -0.45) & (z > -0.15)
+    brain_mask = (cerebrum & (~fissure)) | cereb_l | cereb_r | brainstem
+
+    vent_l = ((x + 0.13) / 0.11) ** 2 + ((y + 0.02) / 0.27) ** 2 + ((z - 0.08) / 0.15) ** 2 <= 1.0
+    vent_r = ((x - 0.13) / 0.11) ** 2 + ((y + 0.02) / 0.27) ** 2 + ((z - 0.08) / 0.15) ** 2 <= 1.0
     ventricles = (vent_l | vent_r) & brain_mask
 
     # Smooth gyral/sulcal cortical texture

@@ -9,6 +9,7 @@ import numpy as np
 import scipy.ndimage as ndi
 import torch
 import torch.nn as nn
+from skimage.measure import marching_cubes
 
 
 class ConvBlock3D(nn.Module):
@@ -203,6 +204,47 @@ def predict_tumor_mask_from_modalities(modalities_4d: np.ndarray) -> np.ndarray:
     return pred
 
 
+def _extract_marching_cubes_surface(
+    binary_vol: np.ndarray,
+    smooth_sigma: float = 1.15,
+    step_size: int = 1,
+) -> dict[str, list[float] | list[int]]:
+    """Convert a 3D binary mask into a smooth triangulated Marching Cubes surface mesh."""
+    mask = binary_vol.astype(np.float32)
+    if float(mask.sum()) < 8.0:
+        return {"vertices": [], "indices": []}
+
+    # Pad by 1 voxel so Marching Cubes always closes surfaces touching volume borders
+    padded = np.pad(mask, pad_width=1, mode="constant", constant_values=0.0)
+    smoothed = ndi.gaussian_filter(padded, sigma=smooth_sigma)
+    level = 0.44
+    if float(smoothed.max()) <= level:
+        return {"vertices": [], "indices": []}
+
+    try:
+        verts, faces, _, _ = marching_cubes(smoothed, level=level, step_size=step_size)
+    except (ValueError, RuntimeError):
+        return {"vertices": [], "indices": []}
+
+    # Undo 1-voxel pad offset and normalize coordinates into [-1, 1]^3
+    nx, ny, nz = binary_vol.shape
+    verts = verts - 1.0
+    vx = (verts[:, 0] / max(nx - 1, 1)) * 2.0 - 1.0
+    vy = (verts[:, 1] / max(ny - 1, 1)) * 2.0 - 1.0
+    vz = (verts[:, 2] / max(nz - 1, 1)) * 2.0 - 1.0
+
+    # Map (x, y, z) -> Three.js (x, z_up, y_depth)
+    flat_verts = np.empty(verts.shape[0] * 3, dtype=np.float32)
+    flat_verts[0::3] = np.round(vx, 3)
+    flat_verts[1::3] = np.round(vz, 3)
+    flat_verts[2::3] = np.round(vy, 3)
+
+    return {
+        "vertices": flat_verts.tolist(),
+        "indices": faces.astype(np.int32).ravel().tolist(),
+    }
+
+
 def segment_case_volume(
     modalities_4d: np.ndarray,
     gt_mask: np.ndarray | None = None,
@@ -221,6 +263,12 @@ def segment_case_volume(
         "wt_points": _extract_surface_points(pred_mask >= 1, max_points=360),
         "tc_points": _extract_surface_points(pred_mask >= 2, max_points=240),
         "et_points": _extract_surface_points(pred_mask == 3, max_points=180),
+        "surfaces": {
+            "brain": _extract_marching_cubes_surface(brain_fg, smooth_sigma=1.25, step_size=2),
+            "wt": _extract_marching_cubes_surface(pred_mask >= 1, smooth_sigma=0.95, step_size=1),
+            "tc": _extract_marching_cubes_surface(pred_mask >= 2, smooth_sigma=0.85, step_size=1),
+            "et": _extract_marching_cubes_surface(pred_mask == 3, smooth_sigma=0.75, step_size=1),
+        },
     }
 
     return {

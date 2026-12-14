@@ -31,11 +31,24 @@ class CaseListResponse(BaseModel):
     items: list[CaseSummary]
 
 
+class SurfaceMesh(BaseModel):
+    vertices: list[float]
+    indices: list[int]
+
+
+class MeshSurfaces(BaseModel):
+    brain: SurfaceMesh
+    wt: SurfaceMesh
+    tc: SurfaceMesh
+    et: SurfaceMesh
+
+
 class MeshGeometry(BaseModel):
     brain_points: list[list[float]]
     wt_points: list[list[float]]
     tc_points: list[list[float]]
     et_points: list[list[float]]
+    surfaces: MeshSurfaces | None = None
 
 
 class SegmentationMetrics(BaseModel):
